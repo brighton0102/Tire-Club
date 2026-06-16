@@ -22,13 +22,23 @@ export function Header() {
   const isVehicleFlow = location.pathname.startsWith('/vehicles');
   const isHealth = location.pathname === '/health';
   const isTripsFlow = location.pathname.startsWith('/trips');
+  const isDealsFlow =
+    location.pathname.startsWith('/deals') ||
+    location.pathname.startsWith('/tyre-club');
+  const isProfileFlow = location.pathname.startsWith('/profile');
   const title =
     Object.entries(titles).find(
       ([path]) =>
         location.pathname === path || location.pathname.startsWith(`${path}/`),
     )?.[1] ?? 'Tyre Club';
 
-  if (isVehicleFlow || isHealth || isTripsFlow) {
+  if (
+    isVehicleFlow ||
+    isHealth ||
+    isTripsFlow ||
+    isDealsFlow ||
+    isProfileFlow
+  ) {
     return null;
   }
 

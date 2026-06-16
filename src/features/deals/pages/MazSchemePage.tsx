@@ -1,27 +1,60 @@
-import { Screen } from '../../../shared/components/layout/Screen';
-import { Badge } from '../../../shared/components/primitives/Badge';
-import { Button } from '../../../shared/components/primitives/Button';
-import { Card } from '../../../shared/components/primitives/Card';
+import { Star } from 'lucide-react';
+
+import {
+  DealsBackHeader,
+  DealsPanel,
+  DealsPrimaryButton,
+  DealsScreen,
+  DealsWhatsAppButton,
+  DetailRow,
+} from '../components/DealsScreenChrome';
 
 export default function MazSchemePage() {
   return (
-    <Screen
-      description="Preferential service terms for MAZ transport operators."
-      title="MAZ scheme"
-    >
-      <Card>
-        <Badge tone="warning">Partner</Badge>
-        <p className="mt-4 text-[15px] font-semibold text-textPrimary">
-          Member fleet support
+    <DealsScreen>
+      <DealsBackHeader title="MAZ scheme" />
+
+      <section className="mb-5 rounded-[14px] bg-[#1D1D1D] p-4 text-surface">
+        <div className="flex items-center gap-4">
+          <span className="grid size-[48px] place-items-center rounded-[10px] bg-[#EAF5DC] text-[#5E9B32]">
+            <Star size={31} strokeWidth={2.2} />
+          </span>
+          <div>
+            <h1 className="text-[18px] font-bold leading-none">
+              Member benefits
+            </h1>
+            <p className="mt-2 text-[12px] font-medium leading-none text-[#BDBDBD]">
+              Exclusive discounts for MAZ members
+            </p>
+            <span className="mt-3 inline-flex h-[22px] items-center rounded-full bg-[#EAF5DC] px-3 text-[12px] font-bold text-[#5E9B32]">
+              Up to 15% off
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <DealsPanel className="mb-5 bg-[#F7F7F4] shadow-none">
+        <p className="text-[13px] font-medium leading-6 text-[#666666]">
+          The MAZ scheme offers exclusive discounts and benefits to registered
+          members. Present your MAZ card at any Tyre Club branch to redeem your
+          benefits.
         </p>
-        <p className="mt-2 text-sm leading-6 text-textSecondary">
-          Access priority inspections, tyre support, and compliance-friendly
-          service records for registered fleets.
-        </p>
-        <Button className="mt-5" fullWidth>
-          Contact Tyre Club
-        </Button>
-      </Card>
-    </Screen>
+      </DealsPanel>
+
+      <DealsPanel className="mb-6">
+        <h2 className="mb-3 text-[14px] font-bold leading-none">
+          Scheme details
+        </h2>
+        <DetailRow label="Discount" value="Up to 15% off" />
+        <DetailRow label="Valid at" value="All Tyre Club branches" />
+        <DetailRow label="Membership" value="Via MAZ directly" />
+        <DetailRow label="How to redeem" value="Present MAZ card at branch" />
+      </DealsPanel>
+
+      <div className="grid gap-4">
+        <DealsPrimaryButton>Find out more</DealsPrimaryButton>
+        <DealsWhatsAppButton />
+      </div>
+    </DealsScreen>
   );
 }

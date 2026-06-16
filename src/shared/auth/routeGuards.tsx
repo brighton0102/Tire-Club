@@ -1,0 +1,33 @@
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+
+import { useAuth } from '../../features/auth/authStore';
+import { LoadingState } from '../components/primitives/LoadingState';
+
+export function ProtectedRoute() {
+  const { isAuthenticated, isInitializing } = useAuth();
+  const location = useLocation();
+
+  if (isInitializing) {
+    return <LoadingState label="Restoring session" />;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate replace state={{ from: location }} to="/sign-in" />;
+  }
+
+  return <Outlet />;
+}
+
+export function PublicOnlyRoute() {
+  const { isAuthenticated, isInitializing } = useAuth();
+
+  if (isInitializing) {
+    return <LoadingState label="Restoring session" />;
+  }
+
+  if (isAuthenticated) {
+    return <Navigate replace to="/home" />;
+  }
+
+  return <Outlet />;
+}

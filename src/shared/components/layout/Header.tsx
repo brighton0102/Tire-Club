@@ -26,6 +26,9 @@ export function Header() {
     location.pathname.startsWith('/deals') ||
     location.pathname.startsWith('/tyre-club');
   const isProfileFlow = location.pathname.startsWith('/profile');
+  const isSetupFlow =
+    location.pathname.startsWith('/notifications') ||
+    location.pathname.startsWith('/onboarding');
   const title =
     Object.entries(titles).find(
       ([path]) =>
@@ -37,7 +40,8 @@ export function Header() {
     isHealth ||
     isTripsFlow ||
     isDealsFlow ||
-    isProfileFlow
+    isProfileFlow ||
+    isSetupFlow
   ) {
     return null;
   }

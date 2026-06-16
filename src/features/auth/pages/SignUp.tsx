@@ -1,17 +1,24 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { FormField } from '../../../shared/components/domain/FormField';
-import { Button } from '../../../shared/components/primitives/Button';
-import { Input } from '../../../shared/components/primitives/Input';
 import { useAuth } from '../authStore';
-import { AuthLayout } from '../components/AuthLayout';
+import {
+  AuthInput,
+  AuthPrimaryButton,
+  AuthScreen,
+  DunlopExpressLogo,
+  FieldLabel,
+  SocialButtons,
+  TyreClubLogo,
+} from '../components/AuthScreenChrome';
 import { signUpSchema, type SignUpFormValues } from '../schemas';
 
 export default function SignUp() {
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const {
     formState: { errors, isSubmitting },
     handleSubmit,
@@ -27,44 +34,103 @@ export default function SignUp() {
   }
 
   return (
-    <AuthLayout
-      description="Create your member profile and start with your first vehicle."
-      title="Create account"
-    >
-      <form className="grid gap-4" onSubmit={handleSubmit(onSubmit)}>
-        <FormField error={errors.name?.message} label="Full name">
-          <Input
-            autoComplete="name"
-            invalid={Boolean(errors.name)}
-            {...register('name')}
-          />
-        </FormField>
-        <FormField error={errors.email?.message} label="Email">
-          <Input
-            autoComplete="email"
-            invalid={Boolean(errors.email)}
-            type="email"
-            {...register('email')}
-          />
-        </FormField>
-        <FormField error={errors.password?.message} label="Password">
-          <Input
-            autoComplete="new-password"
-            invalid={Boolean(errors.password)}
-            type="password"
-            {...register('password')}
-          />
-        </FormField>
-        <Button disabled={isSubmitting} fullWidth type="submit">
-          {isSubmitting ? 'Creating...' : 'Create account'}
-        </Button>
-        <Link
-          className="text-center text-sm font-semibold text-textSecondary"
-          to="/sign-in"
-        >
-          Already have an account?
-        </Link>
-      </form>
-    </AuthLayout>
+    <AuthScreen>
+      <section className="px-[42px] pb-10 pt-[64px]">
+        <div className="flex items-center justify-between">
+          <DunlopExpressLogo className="text-[16px]" />
+          <TyreClubLogo className="size-[42px]" />
+        </div>
+
+        <h1 className="mt-12 text-[22px] font-black leading-tight">
+          Create your account
+        </h1>
+
+        <form className="mt-6 grid gap-4" onSubmit={handleSubmit(onSubmit)}>
+          <label>
+            <FieldLabel>Name</FieldLabel>
+            <AuthInput
+              autoComplete="name"
+              invalid={Boolean(errors.name)}
+              placeholder="ex: jon smith"
+              {...register('name')}
+            />
+          </label>
+
+          <label>
+            <FieldLabel>Email</FieldLabel>
+            <AuthInput
+              autoComplete="email"
+              invalid={Boolean(errors.email)}
+              placeholder="ex: jon.smith@email.com"
+              type="email"
+              {...register('email')}
+            />
+          </label>
+
+          <label>
+            <FieldLabel>Password</FieldLabel>
+            <AuthInput
+              autoComplete="new-password"
+              invalid={Boolean(errors.password)}
+              placeholder="********"
+              type="password"
+              {...register('password')}
+            />
+          </label>
+
+          <label>
+            <FieldLabel>Confirm password</FieldLabel>
+            <AuthInput
+              autoComplete="new-password"
+              placeholder="********"
+              type="password"
+            />
+          </label>
+
+          <label className="flex items-center gap-2 text-[11px] font-semibold text-textSecondary">
+            <input
+              checked={acceptedTerms}
+              className="size-[12px] appearance-none rounded-[2px] border border-primary checked:bg-primary"
+              type="checkbox"
+              onChange={(event) => setAcceptedTerms(event.target.checked)}
+            />
+            I understood the{' '}
+            <span className="text-primary">terms &amp; policy.</span>
+          </label>
+
+          {errors.name?.message ||
+          errors.email?.message ||
+          errors.password?.message ? (
+            <p className="text-[12px] font-bold text-danger-text">
+              {errors.name?.message ??
+                errors.email?.message ??
+                errors.password?.message}
+            </p>
+          ) : null}
+
+          <AuthPrimaryButton
+            className="uppercase"
+            disabled={isSubmitting}
+            type="submit"
+          >
+            {isSubmitting ? 'CREATING...' : 'SIGN UP'}
+          </AuthPrimaryButton>
+        </form>
+
+        <p className="mt-6 text-center text-[13px] font-medium text-textTertiary">
+          or sign up with
+        </p>
+        <div className="mt-5">
+          <SocialButtons />
+        </div>
+
+        <p className="mt-8 text-center text-[13px] font-medium text-textTertiary">
+          Have an account?{' '}
+          <Link className="font-bold text-primary" to="/sign-in">
+            SIGN IN
+          </Link>
+        </p>
+      </section>
+    </AuthScreen>
   );
 }

@@ -3,11 +3,16 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
-import { FormField } from '../../../shared/components/domain/FormField';
-import { Button } from '../../../shared/components/primitives/Button';
-import { Input } from '../../../shared/components/primitives/Input';
 import { useAuth } from '../authStore';
-import { AuthLayout } from '../components/AuthLayout';
+import {
+  AuthInput,
+  AuthPrimaryButton,
+  AuthScreen,
+  DunlopExpressLogo,
+  FieldLabel,
+  SocialButtons,
+  TyreClubLogo,
+} from '../components/AuthScreenChrome';
 import { signInSchema, type SignInFormValues } from '../schemas';
 
 type LocationState = {
@@ -25,7 +30,7 @@ export default function SignIn() {
     register,
   } = useForm<SignInFormValues>({
     resolver: zodResolver(signInSchema),
-    defaultValues: { email: 'driver@tyreclub.co.zw', password: 'password' },
+    defaultValues: { email: '', password: '' },
   });
 
   async function onSubmit(values: SignInFormValues) {
@@ -42,42 +47,73 @@ export default function SignIn() {
   }
 
   return (
-    <AuthLayout
-      description="Welcome back. Sign in to view your vehicles, trips, and Tyre Club benefits."
-      title="Sign in"
-    >
-      <form className="grid gap-4" onSubmit={handleSubmit(onSubmit)}>
-        <FormField error={errors.email?.message} label="Email">
-          <Input
+    <AuthScreen>
+      <section className="flex min-h-[calc(100vh-35px)] flex-col px-[42px] pb-12 pt-[70px]">
+        <div className="flex flex-col items-center">
+          <DunlopExpressLogo />
+          <TyreClubLogo className="mt-8 size-[82px]" />
+        </div>
+
+        <h1 className="mt-[82px] text-[22px] font-black leading-tight">
+          Sign in your account
+        </h1>
+
+        <form className="mt-[68px]" onSubmit={handleSubmit(onSubmit)}>
+          <AuthInput
             autoComplete="email"
             invalid={Boolean(errors.email)}
+            placeholder="ex: jon.smith@email.com"
             type="email"
             {...register('email')}
           />
-        </FormField>
-        <FormField error={errors.password?.message} label="Password">
-          <Input
-            autoComplete="current-password"
-            invalid={Boolean(errors.password)}
-            type="password"
-            {...register('password')}
-          />
-        </FormField>
-        {formError ? (
-          <p className="text-sm font-semibold text-danger-text">{formError}</p>
-        ) : null}
-        <Button fullWidth type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Signing in...' : 'Sign in'}
-        </Button>
-        <div className="flex flex-wrap justify-between gap-3 text-[13px] font-semibold">
-          <Link className="text-textSecondary" to="/forgot-password">
-            Forgot password?
-          </Link>
-          <Link className="text-textPrimary" to="/sign-up">
-            Create account
-          </Link>
+
+          <label className="mt-4 block">
+            <FieldLabel>Password</FieldLabel>
+            <AuthInput
+              autoComplete="current-password"
+              invalid={Boolean(errors.password)}
+              placeholder="********"
+              type="password"
+              {...register('password')}
+            />
+          </label>
+
+          {formError || errors.email?.message || errors.password?.message ? (
+            <p className="mt-3 text-[12px] font-bold text-danger-text">
+              {formError ?? errors.email?.message ?? errors.password?.message}
+            </p>
+          ) : null}
+
+          <AuthPrimaryButton
+            className="mt-7 uppercase"
+            disabled={isSubmitting}
+            type="submit"
+          >
+            {isSubmitting ? 'SIGNING IN...' : 'SIGN IN'}
+          </AuthPrimaryButton>
+        </form>
+
+        <p className="mt-6 text-center text-[13px] font-medium text-textTertiary">
+          or sign in with
+        </p>
+        <div className="mt-5">
+          <SocialButtons />
         </div>
-      </form>
-    </AuthLayout>
+
+        <p className="mt-8 text-center text-[13px] font-medium text-textTertiary">
+          Don&apos;t have an account?{' '}
+          <Link className="font-bold text-primary" to="/sign-up">
+            SIGN UP
+          </Link>
+        </p>
+
+        <Link
+          className="mt-4 text-center text-[12px] font-semibold text-textTertiary"
+          to="/forgot-password"
+        >
+          Forgot password?
+        </Link>
+      </section>
+    </AuthScreen>
   );
 }

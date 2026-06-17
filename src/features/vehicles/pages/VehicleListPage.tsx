@@ -60,7 +60,7 @@ export default function VehicleListPage() {
           className="size-[25px]"
           strokeWidth={2.6}
         />
-        <h1 className="text-[22px] font-bold leading-none tracking-normal">
+        <h1 className="text-[22px] font-medium leading-none tracking-normal">
           Vehicles
         </h1>
       </div>

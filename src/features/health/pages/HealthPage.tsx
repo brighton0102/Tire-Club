@@ -403,7 +403,7 @@ export default function HealthPage() {
     <main className="min-h-screen bg-surface px-[18px] pb-[126px] pt-0 text-textPrimary">
       <header className="mb-8 mt-[43px] flex items-center gap-3">
         <Heart aria-hidden size={25} strokeWidth={2.2} />
-        <h1 className="text-[22px] font-bold leading-none">Health</h1>
+        <h1 className="text-[22px] font-medium leading-none">Health</h1>
       </header>
 
       <div className="mb-4 grid grid-cols-[auto_auto_auto_34px] gap-3">

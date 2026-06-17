@@ -66,7 +66,7 @@ export default function TripsPage() {
     <TripScreen>
       <header className="mb-9 mt-[43px] flex items-center gap-4">
         <Map aria-hidden size={28} strokeWidth={2.2} />
-        <h1 className="text-[22px] font-bold leading-none">Trips</h1>
+        <h1 className="text-[22px] font-medium leading-none">Trips</h1>
       </header>
 
       {query.isLoading ? <LoadingState label="Loading trips" /> : null}

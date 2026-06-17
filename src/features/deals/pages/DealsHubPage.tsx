@@ -95,7 +95,7 @@ export default function DealsHubPage() {
     <DealsScreen>
       <header className="mb-5 mt-[43px] flex items-center gap-3">
         <Tag aria-hidden size={23} strokeWidth={2.2} />
-        <h1 className="text-[18px] font-bold leading-none">Deals</h1>
+        <h1 className="text-[18px] font-medium leading-none">Deals</h1>
       </header>
 
       {query.isLoading ? <LoadingState label="Loading deals" /> : null}

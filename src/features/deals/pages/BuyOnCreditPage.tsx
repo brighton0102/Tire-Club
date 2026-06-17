@@ -26,7 +26,7 @@ export default function BuyOnCreditPage() {
             <p className="mt-2 text-[12px] font-medium leading-none text-[#BDBDBD]">
               No deposit. Pay over time.
             </p>
-            <span className="mt-3 inline-flex h-[22px] items-center rounded-full bg-primary px-3 text-[12px] font-bold text-textPrimary">
+            <span className="mt-3 inline-flex h-[22px] items-center rounded-full bg-yellow-cta px-3 text-[12px] font-bold text-textPrimary">
               0% interest • 3 months
             </span>
           </div>

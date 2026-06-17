@@ -16,9 +16,9 @@ function BranchMap() {
       <div className="absolute inset-0 opacity-70">
         <div className="h-full bg-[linear-gradient(25deg,transparent_0,transparent_31px,#CED5D5_32px,#CED5D5_33px,transparent_34px),linear-gradient(115deg,transparent_0,transparent_28px,#D9DEDE_29px,#D9DEDE_30px,transparent_31px)] bg-[length:52px_52px]" />
       </div>
-      <div className="absolute left-8 top-11 size-4 rounded-full border-2 border-[#2D2D2D] bg-primary" />
-      <div className="absolute right-20 top-14 size-4 rounded-full border-2 border-[#2D2D2D] bg-primary" />
-      <div className="absolute bottom-7 left-28 size-4 rounded-full border-2 border-[#2D2D2D] bg-primary" />
+      <div className="absolute left-8 top-11 size-4 rounded-full border-2 border-[#2D2D2D] bg-yellow-cta" />
+      <div className="absolute right-20 top-14 size-4 rounded-full border-2 border-[#2D2D2D] bg-yellow-cta" />
+      <div className="absolute bottom-7 left-28 size-4 rounded-full border-2 border-[#2D2D2D] bg-yellow-cta" />
       <p className="absolute left-5 top-4 text-[10px] font-bold text-[#6D7C9B]">
         Tyre Club Samora
       </p>
@@ -68,7 +68,7 @@ function BranchItem({ branch, open }: { branch: Branch; open: boolean }) {
           WhatsApp
         </button>
         <button
-          className="h-[34px] rounded-full bg-primary text-[12px] font-bold"
+          className="h-[34px] rounded-full bg-yellow-cta text-[12px] font-bold"
           type="button"
         >
           Directions

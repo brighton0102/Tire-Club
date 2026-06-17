@@ -4,7 +4,6 @@ import { useTrip } from '../../../shared/hooks/useAppData';
 import {
   TripMiniStat,
   TripPrimaryButton,
-  TripStatusBar,
 } from '../components/TripScreenChrome';
 
 function RouteTitle({ title }: { title?: string }) {
@@ -25,11 +24,7 @@ export default function EditTripPage() {
   const { data: trip } = useTrip(tripId);
 
   return (
-    <main className="min-h-screen bg-[#AFAFAF] text-textPrimary">
-      <div className="bg-surface px-[18px]">
-        <TripStatusBar />
-      </div>
-
+    <main className="min-h-screen bg-surface text-textPrimary">
       <form
         className="fixed inset-x-0 bottom-0 mx-auto w-full max-w-[393px] rounded-t-[18px] bg-surface px-[24px] pb-6 pt-6 shadow-phone"
         onSubmit={(event) => {

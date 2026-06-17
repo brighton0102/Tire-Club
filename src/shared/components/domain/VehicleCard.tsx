@@ -76,12 +76,12 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
       <Card className="relative overflow-hidden rounded-[17px] border border-[#EEEEEE] bg-surface px-4 pb-2.5 pt-3.5 shadow-[0_8px_22px_rgba(0,0,0,0.10)] transition hover:-translate-y-0.5">
         <span
           aria-hidden="true"
-          className={`absolute inset-y-0 left-0 w-[3px] ${config.accent}`}
+          className={`pointer-events-none absolute inset-y-0 left-0 w-[3px] ${config.accent}`}
         />
 
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-[18px] font-bold leading-[1.05] text-textPrimary">
+            <p className="truncate text-[18px] font-medium leading-[1.05] text-textPrimary">
               {vehicle.name}
             </p>
             <p className="mt-1 text-[14px] font-medium leading-none text-[#6F6F6F]">
@@ -97,7 +97,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         </div>
 
         <div className="mt-4 border-t border-[#E9E9E9] pt-2">
-          <div className="grid grid-cols-2 gap-6">
+          <div className="flex gap-6">
             <div>
               <p className="text-[12px] font-medium leading-none text-[#6F6F6F]">
                 Mileage

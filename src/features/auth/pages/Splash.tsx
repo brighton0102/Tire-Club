@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { cn } from '../../../shared/utils/cn';
-
 type SplashStep = {
   description: string;
   id: string;
@@ -46,25 +44,6 @@ const steps: SplashStep[] = [
     title: 'Save on every tyre',
   },
 ];
-
-function SplashStatusBar({ dark }: { dark?: boolean }) {
-  return (
-    <div
-      className={cn(
-        'absolute inset-x-0 top-0 z-20 flex h-[35px] items-center justify-between border-b px-[30px] text-[14px] font-bold leading-none',
-        dark
-          ? 'border-white/10 bg-surface text-textPrimary'
-          : 'border-[#E6E6E6] bg-surface text-textPrimary',
-      )}
-    >
-      <span>9:41</span>
-      <span className="flex items-center gap-1.5 text-[12px] leading-none">
-        <span className="tracking-[0.12em]">•••</span>
-        <span>▲</span>
-      </span>
-    </div>
-  );
-}
 
 function BrandMark() {
   return (
@@ -120,7 +99,7 @@ function SceneBackground({ scene }: { scene: SplashStep['scene'] }) {
     return (
       <>
         <div className="absolute inset-0 bg-[linear-gradient(180deg,#7C773D_0%,#3F4E28_28%,#11140E_100%)]" />
-        <div className="absolute inset-x-0 top-[35px] h-[190px] bg-[radial-gradient(circle_at_50%_0%,rgba(255,223,108,0.45),transparent_62%)]" />
+        <div className="absolute inset-x-0 top-0 h-[190px] bg-[radial-gradient(circle_at_50%_0%,rgba(255,223,108,0.45),transparent_62%)]" />
         <div className="absolute bottom-[126px] left-[78px] h-[360px] w-[82px] rotate-[-16deg] bg-[#1E1E1E]" />
         <div className="absolute bottom-[126px] left-[118px] h-[360px] w-[4px] rotate-[-16deg] bg-primary/80" />
         <div className="absolute bottom-[250px] left-[132px] h-[58px] w-[86px] rounded-[10px] bg-[#B7B3A7] shadow-[0_8px_18px_rgba(0,0,0,0.55)]" />
@@ -131,9 +110,9 @@ function SceneBackground({ scene }: { scene: SplashStep['scene'] }) {
   return (
     <>
       <div className="absolute inset-0 bg-[linear-gradient(110deg,#05070A_0%,#1B2026_45%,#030303_100%)]" />
-      <div className="absolute left-[30px] top-[35px] h-[580px] w-[106px] -rotate-12 rounded-full border-[20px] border-[#111820] shadow-[inset_0_0_0_7px_#37404A,0_0_28px_rgba(255,255,255,0.12)]" />
+      <div className="absolute left-[30px] top-0 h-[580px] w-[106px] -rotate-12 rounded-full border-[20px] border-[#111820] shadow-[inset_0_0_0_7px_#37404A,0_0_28px_rgba(255,255,255,0.12)]" />
       <div className="absolute right-[18px] top-[40px] h-[600px] w-[116px] rotate-12 rounded-full border-[20px] border-[#0E141A] shadow-[inset_0_0_0_7px_#2B343D]" />
-      <div className="bg-white/18 absolute right-[86px] top-[35px] h-full w-[8px]" />
+      <div className="bg-white/18 absolute right-[86px] top-0 h-full w-[8px]" />
     </>
   );
 }
@@ -169,12 +148,10 @@ export default function Splash() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-surface text-textPrimary">
-      <SplashStatusBar dark={!isBrand} />
-
       {isBrand ? (
         <section
           key={currentKey}
-          className="flex min-h-screen flex-col items-center bg-[linear-gradient(160deg,#F9FF21_0%,#F7F735_55%,#F3D638_100%)] px-6 pb-9 pt-[68px]"
+          className="flex min-h-screen flex-col items-center bg-[linear-gradient(160deg,#F9FF21_0%,#F7F735_55%,#F3D638_100%)] px-6 pb-9 pt-[33px]"
           onClick={goNext}
         >
           <DunlopExpress />
@@ -210,7 +187,7 @@ export default function Splash() {
             </div>
 
             <button
-              className="mx-auto h-12 w-full max-w-[290px] rounded-[8px] bg-primary text-[15px] font-bold text-textPrimary shadow-yellow"
+              className="mx-auto h-12 w-full max-w-[290px] rounded-[8px] bg-yellow-cta text-[15px] font-bold text-textPrimary shadow-yellow"
               type="button"
               onClick={goNext}
             >

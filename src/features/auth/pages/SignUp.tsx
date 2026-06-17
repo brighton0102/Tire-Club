@@ -35,7 +35,7 @@ export default function SignUp() {
 
   return (
     <AuthScreen>
-      <section className="px-[42px] pb-10 pt-[64px]">
+      <section className="px-[42px] pb-10 pt-[29px]">
         <div className="flex items-center justify-between">
           <DunlopExpressLogo className="text-[16px]" />
           <TyreClubLogo className="size-[42px]" />
@@ -90,7 +90,7 @@ export default function SignUp() {
           <label className="flex items-center gap-2 text-[11px] font-semibold text-textSecondary">
             <input
               checked={acceptedTerms}
-              className="size-[12px] appearance-none rounded-[2px] border border-primary checked:bg-primary"
+              className="size-[12px] appearance-none rounded-[2px] border border-primary checked:bg-yellow-cta"
               type="checkbox"
               onChange={(event) => setAcceptedTerms(event.target.checked)}
             />

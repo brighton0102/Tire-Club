@@ -21,7 +21,7 @@ export function QuickActionCard({
       className="rounded-[20px] border border-border-subtle bg-surface p-4 shadow-sm transition hover:bg-primary-light"
       to={to}
     >
-      <div className="mb-3 inline-grid size-9 place-items-center rounded-full bg-primary text-textPrimary">
+      <div className="mb-3 inline-grid size-9 place-items-center rounded-full bg-yellow-cta text-textPrimary">
         {icon}
       </div>
       <div className="flex items-end justify-between gap-3">

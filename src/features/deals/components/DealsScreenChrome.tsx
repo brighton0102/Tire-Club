@@ -5,18 +5,6 @@ import { cn } from '../../../shared/utils/cn';
 
 import type { ReactNode } from 'react';
 
-export function DealsStatusBar() {
-  return (
-    <div className="-mx-[18px] flex h-[35px] items-center justify-between border-b border-[#E6E6E6] bg-surface px-[30px] text-[14px] font-bold leading-none text-textPrimary">
-      <span>9:41</span>
-      <span className="flex items-center gap-1.5 text-[12px] leading-none">
-        <span className="tracking-[0.12em]">•••</span>
-        <span>▲</span>
-      </span>
-    </div>
-  );
-}
-
 export function DealsScreen({
   children,
   className,
@@ -31,7 +19,6 @@ export function DealsScreen({
         className,
       )}
     >
-      <DealsStatusBar />
       {children}
     </main>
   );
@@ -60,10 +47,10 @@ export function DealsBackHeader({ title }: { title: string }) {
   const navigate = useNavigate();
 
   return (
-    <header className="mb-5 mt-[78px] flex items-center gap-4">
+    <header className="mb-5 mt-[43px] flex items-center gap-4">
       <button
         aria-label="Go back"
-        className="grid size-[30px] shrink-0 place-items-center rounded-full bg-primary text-textPrimary shadow-yellow"
+        className="grid size-[30px] shrink-0 place-items-center rounded-full bg-yellow-cta text-textPrimary shadow-yellow"
         type="button"
         onClick={() => navigate(-1)}
       >
@@ -84,7 +71,7 @@ export function DealsPrimaryButton({
   return (
     <button
       className={cn(
-        'h-12 rounded-[10px] bg-primary text-[15px] font-bold text-textPrimary shadow-yellow',
+        'h-12 rounded-[10px] bg-yellow-cta text-[15px] font-bold text-textPrimary shadow-yellow',
         className,
       )}
       type="button"

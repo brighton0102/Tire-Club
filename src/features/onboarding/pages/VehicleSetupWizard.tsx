@@ -154,7 +154,7 @@ export default function VehicleSetupWizard() {
   return (
     <SetupScreen>
       <form
-        className="flex min-h-[calc(100vh-35px)] flex-col px-[24px] pb-6 pt-[40px]"
+        className="flex min-h-screen flex-col px-[24px] pb-6 pt-[5px]"
         onSubmit={handleSubmit(finishSetup)}
       >
         <WizardHeader currentStep={currentStep} onBack={goBack} />

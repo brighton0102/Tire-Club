@@ -1,42 +1,67 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { Calendar, Check, ChevronLeft, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
+import { queryKeys } from '../../../shared/api/queryKeys';
 import { ErrorState } from '../../../shared/components/primitives/ErrorState';
+import { Input } from '../../../shared/components/primitives/Input';
 import { LoadingState } from '../../../shared/components/primitives/LoadingState';
+import { Select } from '../../../shared/components/primitives/Select';
+import { Textarea } from '../../../shared/components/primitives/Textarea';
 import { useVehicle, useVehicleChecks } from '../../../shared/hooks/useAppData';
+import { cn } from '../../../shared/utils/cn';
 import {
   MiniStat,
   VehicleChrome,
   VehiclePanel,
 } from '../components/VehicleScreenChrome';
+import {
+  complianceLogSchema,
+  tyreLogSchema,
+  type ComplianceLogValues,
+  type TyreLogValues,
+} from '../schemas';
+import { vehicleMockStore } from '../vehicleMockStore';
 
-function CompactInput({
-  placeholder,
-  type = 'text',
+import type {
+  CheckLogEntry,
+  HealthCheck,
+  Vehicle,
+} from '../../../shared/types/domain';
+import type { QueryClient } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+
+function Field({
+  children,
+  error,
+  label,
 }: {
-  placeholder: string;
-  type?: string;
+  children: ReactNode;
+  error?: string;
+  label: string;
 }) {
   return (
-    <input
-      className="h-10 w-full rounded-[14px] border border-[#D9D9D9] bg-surface px-4 text-[13px] font-medium text-textPrimary outline-none placeholder:text-[#8A8A8A] focus:border-primary"
-      placeholder={placeholder}
-      type={type}
-    />
+    <label className="grid gap-1.5 text-[13px] font-bold text-[#888888]">
+      {label}
+      {children}
+      {error ? (
+        <span className="text-[11px] font-medium leading-tight text-danger-text">
+          {error}
+        </span>
+      ) : null}
+    </label>
   );
 }
 
-function LogEntrySheet({
+function SheetFrame({
+  children,
   isOpen,
-  onClose,
-  title,
-  vehicleName,
 }: {
+  children: ReactNode;
   isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  vehicleName: string;
 }) {
   if (!isOpen) {
     return null;
@@ -44,63 +69,340 @@ function LogEntrySheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/25">
-      <section className="w-full max-w-[393px] rounded-t-[18px] bg-surface px-[14px] pb-4 pt-8 shadow-phone">
-        <div className="mx-auto mb-6 h-[4px] w-[68px] rounded-full bg-[#E0E0E0]" />
-        <h2 className="text-[18px] font-bold leading-none">Log new entry</h2>
-        <p className="mt-2 text-[14px] font-medium leading-none text-[#888888]">
-          {title} &bull; {vehicleName}
-        </p>
-
-        <div className="mt-5 grid gap-3">
-          <label className="grid gap-1.5 text-[13px] font-bold text-[#888888]">
-            Date checked
-            <span className="relative">
-              <CompactInput placeholder="06/12/2026" />
-              <Calendar
-                aria-hidden
-                className="absolute right-3 top-1/2 -translate-y-1/2"
-                size={14}
-                strokeWidth={2.5}
-              />
-            </span>
-          </label>
-          <label className="grid gap-1.5 text-[13px] font-bold text-[#888888]">
-            Location / Fitment centre
-            <CompactInput placeholder="e.g. Tyre Club Samora Machel" />
-          </label>
-          <label className="grid gap-1.5 text-[13px] font-bold text-[#888888]">
-            Pressure readings (PSI)
-            <div className="grid grid-cols-2 gap-2">
-              <CompactInput placeholder="Front left" />
-              <CompactInput placeholder="Front right" />
-              <CompactInput placeholder="Rear left" />
-              <CompactInput placeholder="Rear right" />
-            </div>
-          </label>
-          <label className="grid gap-1.5 text-[13px] font-bold text-[#888888]">
-            Notes (optional)
-            <CompactInput placeholder="Any observations..." />
-          </label>
-          <button
-            className="mt-1 h-12 rounded-[10px] bg-primary text-[15px] font-bold text-textPrimary shadow-yellow"
-            type="button"
-            onClick={onClose}
-          >
-            Save entry
-          </button>
-        </div>
+      <section
+        aria-modal="true"
+        className="max-h-[619px] w-full max-w-[393px] overflow-y-auto rounded-t-[18px] bg-surface px-[24px] pb-6 pt-8 shadow-phone"
+        role="dialog"
+      >
+        <div className="mx-auto mb-6 h-[7px] w-[103px] rounded-full bg-[#D9D9D9]" />
+        {children}
       </section>
     </div>
   );
 }
 
+function invalidateCheckQueries(queryClient: QueryClient, vehicleId: string) {
+  void queryClient.invalidateQueries({
+    queryKey: queryKeys.vehicleChecks(vehicleId),
+  });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.checks });
+}
+
+function TyreLogSheet({
+  check,
+  isOpen,
+  onClose,
+  onSaved,
+  vehicle,
+}: {
+  check: HealthCheck;
+  isOpen: boolean;
+  onClose: () => void;
+  onSaved: () => void;
+  vehicle: Vehicle;
+}) {
+  const {
+    formState: { errors, isValid },
+    handleSubmit,
+    register,
+    watch,
+  } = useForm<TyreLogValues>({
+    defaultValues: {
+      dateChecked: '2026-06-12',
+      frontLeft: '',
+      frontRight: '',
+      location: '',
+      notes: '',
+      rearLeft: '',
+      rearRight: '',
+      sameForAll: true,
+      samePressure: '',
+    },
+    mode: 'onChange',
+    resolver: zodResolver(tyreLogSchema),
+  });
+  const sameForAll = watch('sameForAll');
+
+  const onSubmit = (values: TyreLogValues) => {
+    vehicleMockStore.addTyreLog(vehicle.id, check.id, values);
+    onSaved();
+    onClose();
+  };
+
+  return (
+    <SheetFrame isOpen={isOpen}>
+      <form className="grid gap-4" onSubmit={handleSubmit(onSubmit)}>
+        <div>
+          <h2 className="text-[18px] font-bold leading-none">Log new entry</h2>
+          <p className="mt-3 text-[12px] font-medium leading-none text-[#888888]">
+            {check.title} &bull; {vehicle.name}
+          </p>
+        </div>
+
+        <Field error={errors.dateChecked?.message} label="Date checked">
+          <span className="relative block">
+            <Input
+              invalid={Boolean(errors.dateChecked)}
+              type="date"
+              {...register('dateChecked')}
+            />
+            <Calendar
+              aria-hidden
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-textPrimary"
+              size={18}
+              strokeWidth={2.4}
+            />
+          </span>
+        </Field>
+
+        <Field
+          error={errors.location?.message}
+          label="Location / Fitment centre"
+        >
+          <Input
+            invalid={Boolean(errors.location)}
+            placeholder="e.g. Tyre Club Samora Machel"
+            {...register('location')}
+          />
+        </Field>
+
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 text-[13px] font-bold text-[#888888]">
+            Pressure readings (PSI)
+          </legend>
+          <label className="flex min-h-[44px] items-center justify-between rounded-[10px] border border-[#E5E5E5] px-3">
+            <span>
+              <span className="block text-[13px] font-bold leading-none">
+                Same for all 4 tyres
+              </span>
+              <span className="mt-1 block text-[12px] font-medium leading-none text-[#777777]">
+                Enter one value for all positions
+              </span>
+            </span>
+            <input
+              className="size-4 accent-primary"
+              type="checkbox"
+              {...register('sameForAll')}
+            />
+          </label>
+
+          {sameForAll ? (
+            <Field error={errors.samePressure?.message} label="PSI reading">
+              <Input
+                inputMode="numeric"
+                invalid={Boolean(errors.samePressure)}
+                placeholder="PSI reading"
+                {...register('samePressure')}
+              />
+            </Field>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Field error={errors.frontLeft?.message} label="Front left">
+                <Input
+                  inputMode="numeric"
+                  invalid={Boolean(errors.frontLeft)}
+                  placeholder="Front left"
+                  {...register('frontLeft')}
+                />
+              </Field>
+              <Field error={errors.frontRight?.message} label="Front right">
+                <Input
+                  inputMode="numeric"
+                  invalid={Boolean(errors.frontRight)}
+                  placeholder="Front right"
+                  {...register('frontRight')}
+                />
+              </Field>
+              <Field error={errors.rearLeft?.message} label="Rear left">
+                <Input
+                  inputMode="numeric"
+                  invalid={Boolean(errors.rearLeft)}
+                  placeholder="Rear left"
+                  {...register('rearLeft')}
+                />
+              </Field>
+              <Field error={errors.rearRight?.message} label="Rear right">
+                <Input
+                  inputMode="numeric"
+                  invalid={Boolean(errors.rearRight)}
+                  placeholder="Rear right"
+                  {...register('rearRight')}
+                />
+              </Field>
+            </div>
+          )}
+        </fieldset>
+
+        <Field error={errors.notes?.message} label="Notes (optional)">
+          <Textarea
+            className="min-h-[58px]"
+            placeholder="Any observations..."
+            {...register('notes')}
+          />
+        </Field>
+
+        <button
+          className="h-[42px] rounded-[10px] bg-yellow-cta text-[15px] font-semibold text-textPrimary disabled:opacity-60"
+          disabled={!isValid}
+          type="submit"
+        >
+          Save entry
+        </button>
+      </form>
+    </SheetFrame>
+  );
+}
+
+function ComplianceLogSheet({
+  check,
+  isOpen,
+  onClose,
+  onSaved,
+  vehicle,
+}: {
+  check: HealthCheck;
+  isOpen: boolean;
+  onClose: () => void;
+  onSaved: () => void;
+  vehicle: Vehicle;
+}) {
+  const {
+    formState: { errors, isValid },
+    handleSubmit,
+    register,
+    watch,
+  } = useForm<ComplianceLogValues>({
+    defaultValues: {
+      coverType: '',
+      effectiveDate: '',
+      expiryDate: '',
+      insurerName: '',
+      notes: '',
+      type: check.title.toLowerCase().includes('insurance')
+        ? 'insurance'
+        : 'licence',
+    },
+    mode: 'onChange',
+    resolver: zodResolver(complianceLogSchema),
+  });
+  const type = watch('type');
+
+  const onSubmit = (values: ComplianceLogValues) => {
+    vehicleMockStore.addComplianceLog(vehicle.id, check.id, values);
+    onSaved();
+    onClose();
+  };
+
+  return (
+    <SheetFrame isOpen={isOpen}>
+      <form className="grid gap-4" onSubmit={handleSubmit(onSubmit)}>
+        <div>
+          <h2 className="text-[18px] font-bold leading-none">Log new entry</h2>
+          <p className="mt-3 text-[12px] font-medium leading-none text-[#888888]">
+            {check.title} &bull; {vehicle.name}
+          </p>
+        </div>
+
+        <Field error={errors.type?.message} label="Type">
+          <Select invalid={Boolean(errors.type)} {...register('type')}>
+            <option value="insurance">Insurance</option>
+            <option value="licence">Licence</option>
+            <option value="radio">Radio licence</option>
+            <option value="other">Other</option>
+          </Select>
+        </Field>
+
+        {type === 'insurance' ? (
+          <Field error={errors.insurerName?.message} label="Insurer name">
+            <Input
+              invalid={Boolean(errors.insurerName)}
+              placeholder="e.g. NicozDiamond"
+              {...register('insurerName')}
+            />
+          </Field>
+        ) : null}
+
+        <Field error={errors.coverType?.message} label="Cover type">
+          <Input
+            invalid={Boolean(errors.coverType)}
+            placeholder="e.g. Comprehensive"
+            {...register('coverType')}
+          />
+        </Field>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Field error={errors.effectiveDate?.message} label="Effective date">
+            <Input
+              invalid={Boolean(errors.effectiveDate)}
+              type="date"
+              {...register('effectiveDate')}
+            />
+          </Field>
+          <Field error={errors.expiryDate?.message} label="Expiry date">
+            <Input
+              invalid={Boolean(errors.expiryDate)}
+              type="date"
+              {...register('expiryDate')}
+            />
+          </Field>
+        </div>
+
+        <Field error={errors.notes?.message} label="Notes (optional)">
+          <Textarea
+            className="min-h-[58px]"
+            placeholder="Any observations..."
+            {...register('notes')}
+          />
+        </Field>
+
+        <button
+          className="h-[42px] rounded-[10px] bg-yellow-cta text-[15px] font-semibold text-textPrimary disabled:opacity-60"
+          disabled={!isValid}
+          type="submit"
+        >
+          Save entry
+        </button>
+      </form>
+    </SheetFrame>
+  );
+}
+
+function logDetail(entry: CheckLogEntry) {
+  if (entry.kind === 'tyre' && entry.pressureReadings) {
+    const values = Object.values(entry.pressureReadings);
+    const same = values.every((value) => value === values[0]);
+
+    return same ? `${entry.date} - All 4 tyres` : `${entry.date} - Split PSI`;
+  }
+
+  if (entry.kind === 'compliance') {
+    const policyDetails = [entry.insurerName, entry.coverType]
+      .filter(Boolean)
+      .join(' - ');
+
+    return policyDetails
+      ? `${policyDetails} - expires ${entry.expiryDate}`
+      : entry.expiryDate
+        ? `Expires ${entry.expiryDate}`
+        : entry.date;
+  }
+
+  return entry.expiryDate ? `Expires ${entry.expiryDate}` : entry.date;
+}
+
 export default function CheckDetailPage() {
   const { checkId, vehicleId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [version, setVersion] = useState(0);
   const vehicleQuery = useVehicle(vehicleId);
   const checksQuery = useVehicleChecks(vehicleId);
   const check = (checksQuery.data ?? []).find((item) => item.id === checkId);
   const vehicle = vehicleQuery.data;
+  const logs = check ? vehicleMockStore.listCheckLogs(check.id) : [];
+  const isCompliance = check?.category === 'compliance';
 
   if (checksQuery.isLoading || vehicleQuery.isLoading) {
     return (
@@ -110,7 +412,7 @@ export default function CheckDetailPage() {
     );
   }
 
-  if (!check || !vehicle) {
+  if (!check || !vehicle || !vehicleId) {
     return (
       <VehicleChrome>
         <ErrorState message="Check could not be found." />
@@ -118,16 +420,34 @@ export default function CheckDetailPage() {
     );
   }
 
+  const fromTab =
+    typeof location.state === 'object' &&
+    location.state &&
+    'tab' in location.state
+      ? String(location.state.tab)
+      : isCompliance
+        ? 'compliance'
+        : 'checks';
+  const toggleReminder = () => {
+    vehicleMockStore.setReminder(check.id, !check.reminderEnabled);
+    invalidateCheckQueries(queryClient, vehicle.id);
+    setVersion((current) => current + 1);
+  };
+  const onSaved = () => {
+    invalidateCheckQueries(queryClient, vehicle.id);
+    setVersion((current) => current + 1);
+  };
+
   return (
     <VehicleChrome>
-      <div className="pt-[60px]">
+      <div className="pt-[25px]" data-version={version}>
         <VehiclePanel className="p-3">
           <div className="mb-4 flex items-center gap-2">
             <button
               aria-label="Back to vehicle"
-              className="grid size-[22px] place-items-center rounded-full bg-primary"
+              className="grid size-[22px] place-items-center rounded-full bg-yellow-cta"
               type="button"
-              onClick={() => history.back()}
+              onClick={() => navigate(`/vehicles/${vehicle.id}?tab=${fromTab}`)}
             >
               <ChevronLeft size={16} strokeWidth={2.8} />
             </button>
@@ -139,21 +459,29 @@ export default function CheckDetailPage() {
                 {vehicle.name} &bull; {vehicle.registration}
               </p>
             </div>
-            <span className="ml-auto rounded-full bg-[#FFD99B] px-3 py-1 text-[12px] font-bold">
-              Due in 5 days
+            <span
+              className={cn(
+                'ml-auto rounded-full px-3 py-1 text-[12px] font-bold',
+                check.status === 'danger' && 'bg-[#FFDADA]',
+                check.status === 'warning' && 'bg-[#FFD99B]',
+                check.status !== 'danger' &&
+                  check.status !== 'warning' &&
+                  'bg-[#B9F7A2]',
+              )}
+            >
+              {check.dueLabel}
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <MiniStat label="Last checked" value="12 May 2025" />
-            <MiniStat label="Next due" value="12 Jun 2025" />
-            <MiniStat label="Frequency" value="Monthly" />
-            <MiniStat label="Total checks" value="8 logged" />
+            <MiniStat label="Last checked" value={check.lastLogged} />
+            <MiniStat label="Next due" value={check.nextDue ?? 'Not set'} />
+            <MiniStat label="Frequency" value={check.frequency ?? 'Monthly'} />
+            <MiniStat label="Total checks" value={`${logs.length} logged`} />
           </div>
 
           <p className="mt-4 border-t border-[#E6E6E6] pt-3 text-[13px] font-medium leading-tight text-[#555555]">
-            To extend the life of your tyres and ensure your ride is safe, check
-            tyre pressure monthly at a reputable fitment centre.
+            {check.detail}
           </p>
         </VehiclePanel>
 
@@ -161,15 +489,30 @@ export default function CheckDetailPage() {
           <div>
             <h2 className="text-[18px] font-bold leading-none">Reminder</h2>
             <p className="mt-3 text-[14px] font-bold leading-none">
-              Monthly reminder on the 12th
+              {check.frequency ?? 'Monthly'} reminder
             </p>
             <p className="mt-1 text-[12px] font-medium leading-none">
               WhatsApp + push notification
             </p>
           </div>
-          <span className="relative h-[22px] w-[42px] rounded-full bg-primary shadow-yellow">
-            <span className="absolute right-[2px] top-[2px] size-[18px] rounded-full bg-textPrimary" />
-          </span>
+          <button
+            aria-pressed={Boolean(check.reminderEnabled)}
+            className={cn(
+              'relative h-[22px] w-[42px] rounded-full transition',
+              check.reminderEnabled
+                ? 'bg-yellow-cta shadow-yellow'
+                : 'bg-[#B8B8B8]',
+            )}
+            type="button"
+            onClick={toggleReminder}
+          >
+            <span
+              className={cn(
+                'absolute top-[2px] size-[18px] rounded-full bg-textPrimary transition',
+                check.reminderEnabled ? 'right-[2px]' : 'left-[2px]',
+              )}
+            />
+          </button>
         </VehiclePanel>
 
         <div className="mt-4">
@@ -177,7 +520,7 @@ export default function CheckDetailPage() {
             <h2 className="text-[18px] font-bold leading-none">Log history</h2>
             <button
               aria-label="Log entry"
-              className="grid size-[34px] place-items-center rounded-full bg-primary shadow-yellow"
+              className="grid size-[34px] place-items-center rounded-full bg-yellow-cta shadow-yellow"
               type="button"
               onClick={() => setIsSheetOpen(true)}
             >
@@ -186,51 +529,54 @@ export default function CheckDetailPage() {
           </div>
 
           <VehiclePanel className="px-2.5 py-1.5">
-            {[
-              [
-                'Check at Samora Machel',
-                '12 May 2025 · All 4 tyres',
-                '1mo ago',
-              ],
-              ['Check at Borrowdale', '10 Apr 2025', '2mo ago'],
-              ['Check at Borrowdale', '10 Mar 2025 · All 4 tyres', '3mo ago'],
-              [
-                'Check at Samora Machel',
-                '10 Feb 2025 · All 4 tyres',
-                '4mo ago',
-              ],
-              ['Check at Simon Muzende', '10 Jan 2025', '5mo ago'],
-            ].map(([title, detail, age]) => (
-              <div
-                key={`${title}-${age}`}
-                className="flex items-center gap-2 border-b border-[#E5E5E5] py-3 last:border-b-0"
-              >
-                <span className="grid size-[30px] shrink-0 place-items-center rounded-[9px] border border-[#65D845] bg-[#B9F7A2]">
-                  <Check size={18} strokeWidth={2.4} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-bold leading-tight">
-                    {title}
-                  </p>
-                  <p className="text-[12px] font-medium leading-tight text-[#666666]">
-                    {detail}
-                  </p>
+            {logs.length > 0 ? (
+              logs.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="flex items-center gap-2 border-b border-[#E5E5E5] py-3 last:border-b-0"
+                >
+                  <span className="grid size-[30px] shrink-0 place-items-center rounded-[9px] border border-[#65D845] bg-[#B9F7A2]">
+                    <Check size={18} strokeWidth={2.4} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] font-bold leading-tight">
+                      {entry.title}
+                    </p>
+                    <p className="text-[12px] font-medium leading-tight text-[#666666]">
+                      {logDetail(entry)}
+                    </p>
+                  </div>
+                  <span className="text-[12px] font-medium text-[#666666]">
+                    Logged
+                  </span>
                 </div>
-                <span className="text-[12px] font-medium text-[#666666]">
-                  {age}
-                </span>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="py-4 text-center text-[13px] font-medium text-[#666666]">
+                No entries yet
+              </p>
+            )}
           </VehiclePanel>
         </div>
       </div>
 
-      <LogEntrySheet
-        isOpen={isSheetOpen}
-        title={check.title}
-        vehicleName={vehicle.name}
-        onClose={() => setIsSheetOpen(false)}
-      />
+      {isCompliance ? (
+        <ComplianceLogSheet
+          check={check}
+          isOpen={isSheetOpen}
+          vehicle={vehicle}
+          onClose={() => setIsSheetOpen(false)}
+          onSaved={onSaved}
+        />
+      ) : (
+        <TyreLogSheet
+          check={check}
+          isOpen={isSheetOpen}
+          vehicle={vehicle}
+          onClose={() => setIsSheetOpen(false)}
+          onSaved={onSaved}
+        />
+      )}
     </VehicleChrome>
   );
 }

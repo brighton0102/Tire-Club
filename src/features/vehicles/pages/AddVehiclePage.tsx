@@ -1,59 +1,70 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Camera } from 'lucide-react';
+import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 import { queryKeys } from '../../../shared/api/queryKeys';
+import { Input } from '../../../shared/components/primitives/Input';
 import { vehicleService } from '../../../shared/services/dataServices';
+import { cn } from '../../../shared/utils/cn';
 import { VehicleChrome } from '../components/VehicleScreenChrome';
+import { addVehicleSchema, type AddVehicleValues } from '../schemas';
 
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-function FormInput({
-  name,
-  placeholder,
-  type = 'text',
+function Field({
+  children,
+  error,
+  label,
 }: {
-  name: string;
-  placeholder: string;
-  type?: InputHTMLAttributes<HTMLInputElement>['type'];
+  children: ReactNode;
+  error?: string;
+  label: string;
 }) {
-  return (
-    <input
-      className="h-10 w-full rounded-[14px] border border-[#D9D9D9] bg-surface px-4 text-[13px] font-medium text-textPrimary outline-none placeholder:text-[#A0A0A0] focus:border-primary"
-      name={name}
-      placeholder={placeholder}
-      type={type}
-    />
-  );
-}
-
-function Field({ children, label }: { children: ReactNode; label: string }) {
   return (
     <label className="grid gap-1.5 text-[13px] font-bold leading-none text-[#8B8B8B]">
       {label}
       {children}
+      {error ? (
+        <span className="text-[11px] font-medium leading-tight text-danger-text">
+          {error}
+        </span>
+      ) : null}
     </label>
   );
 }
 
-function FuelOption({ active, label }: { active?: boolean; label: string }) {
-  return (
-    <button
-      className={`h-10 rounded-[14px] border px-4 text-[12px] font-medium ${
-        active
-          ? 'border-textPrimary bg-surface text-textPrimary'
-          : 'border-[#D9D9D9] bg-surface text-[#A0A0A0]'
-      }`}
-      type="button"
-    >
-      {label}
-    </button>
-  );
-}
+const fuelTypes: AddVehicleValues['fuelType'][] = [
+  'Petrol',
+  'Diesel',
+  'Electric',
+  'Hybrid',
+];
 
 export default function AddVehiclePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const {
+    formState: { errors, isValid },
+    handleSubmit,
+    register,
+    setValue,
+    watch,
+  } = useForm<AddVehicleValues>({
+    defaultValues: {
+      colour: '',
+      fuelType: undefined,
+      make: '',
+      mileage: '',
+      model: '',
+      registration: '',
+      year: '',
+    },
+    mode: 'onChange',
+    resolver: zodResolver(addVehicleSchema),
+  });
+  const selectedFuel = watch('fuelType');
   const createVehicle = useMutation({
     mutationFn: vehicleService.create,
     onSuccess: (vehicle) => {
@@ -63,27 +74,15 @@ export default function AddVehiclePage() {
         return [vehicle, ...vehicles];
       });
       void queryClient.invalidateQueries({ queryKey: queryKeys.vehicles });
-      navigate('/home');
+      navigate(`/vehicles/${vehicle.id}`);
     },
   });
 
   return (
     <VehicleChrome className="bg-surface px-[26px] pb-8">
       <form
-        className="pt-[64px]"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const formData = new FormData(event.currentTarget);
-
-          createVehicle.mutate({
-            colour: String(formData.get('colour') ?? ''),
-            make: String(formData.get('make') ?? ''),
-            mileage: String(formData.get('mileage') ?? ''),
-            model: String(formData.get('model') ?? ''),
-            registration: String(formData.get('registration') ?? ''),
-            year: String(formData.get('year') ?? ''),
-          });
-        }}
+        className="pt-[29px]"
+        onSubmit={handleSubmit((values) => createVehicle.mutate(values))}
       >
         <section>
           <h1 className="mb-3 text-[18px] font-bold leading-none">
@@ -114,25 +113,50 @@ export default function AddVehiclePage() {
           <h2 className="text-[18px] font-bold leading-none">
             Vehicle details
           </h2>
-          <Field label="Make">
-            <FormInput name="make" placeholder="e.g. Toyota" />
+          <Field error={errors.make?.message} label="Make">
+            <Input
+              invalid={Boolean(errors.make)}
+              placeholder="e.g. Toyota"
+              {...register('make')}
+            />
           </Field>
-          <Field label="Model">
-            <FormInput name="model" placeholder="e.g. Hilux" />
+          <Field error={errors.model?.message} label="Model">
+            <Input
+              invalid={Boolean(errors.model)}
+              placeholder="e.g. Hilux"
+              {...register('model')}
+            />
           </Field>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Year">
-              <FormInput name="year" placeholder="e.g. 2010" type="number" />
+            <Field error={errors.year?.message} label="Year">
+              <Input
+                inputMode="numeric"
+                invalid={Boolean(errors.year)}
+                placeholder="e.g. 2010"
+                {...register('year')}
+              />
             </Field>
-            <Field label="Colour">
-              <FormInput name="colour" placeholder="e.g. White" />
+            <Field error={errors.colour?.message} label="Colour">
+              <Input placeholder="e.g. White" {...register('colour')} />
             </Field>
           </div>
-          <Field label="Registration plate">
-            <FormInput name="registration" placeholder="e.g. ABC 123" />
+          <Field
+            error={errors.registration?.message}
+            label="Registration plate"
+          >
+            <Input
+              invalid={Boolean(errors.registration)}
+              placeholder="e.g. ABC 123"
+              {...register('registration')}
+            />
           </Field>
-          <Field label="Current mileage (km)">
-            <FormInput name="mileage" placeholder="e.g. 84 320" />
+          <Field error={errors.mileage?.message} label="Current mileage (km)">
+            <Input
+              inputMode="numeric"
+              invalid={Boolean(errors.mileage)}
+              placeholder="e.g. 84 320"
+              {...register('mileage')}
+            />
           </Field>
         </section>
 
@@ -140,19 +164,35 @@ export default function AddVehiclePage() {
           <h2 className="text-[18px] font-bold leading-none">
             Engine & transmission
           </h2>
-          <Field label="Fuel type">
+          <Field error={errors.fuelType?.message} label="Fuel type">
             <div className="grid grid-cols-4 gap-2">
-              <FuelOption active label="Petrol" />
-              <FuelOption label="Diesel" />
-              <FuelOption label="Electric" />
-              <FuelOption label="Hybrid" />
+              {fuelTypes.map((fuelType) => (
+                <button
+                  key={fuelType}
+                  className={cn(
+                    'h-10 rounded-[14px] border px-2 text-[12px] font-medium',
+                    selectedFuel === fuelType
+                      ? 'border-textPrimary bg-surface text-textPrimary'
+                      : 'border-[#D9D9D9] bg-surface text-[#8B8B8B]',
+                  )}
+                  type="button"
+                  onClick={() =>
+                    setValue('fuelType', fuelType, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                >
+                  {fuelType}
+                </button>
+              ))}
             </div>
           </Field>
         </section>
 
         <button
-          className="mt-7 h-12 w-full rounded-[10px] bg-primary text-[15px] font-bold text-textPrimary shadow-yellow"
-          disabled={createVehicle.isPending}
+          className="mt-7 h-12 w-full rounded-[10px] bg-yellow-cta text-[15px] font-bold text-textPrimary shadow-yellow disabled:opacity-60"
+          disabled={!isValid || createVehicle.isPending}
           type="submit"
         >
           {createVehicle.isPending ? 'Saving vehicle...' : 'Save vehicle'}

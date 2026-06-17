@@ -93,7 +93,7 @@ export default function DealsHubPage() {
 
   return (
     <DealsScreen>
-      <header className="mb-5 mt-[78px] flex items-center gap-3">
+      <header className="mb-5 mt-[43px] flex items-center gap-3">
         <Tag aria-hidden size={23} strokeWidth={2.2} />
         <h1 className="text-[18px] font-bold leading-none">Deals</h1>
       </header>
@@ -110,7 +110,9 @@ export default function DealsHubPage() {
           </p>
           <p className="mt-2 text-[14px] font-medium leading-none text-[#111]">
             Get{' '}
-            <span className="rounded-full bg-primary px-1 font-bold">20%</span>{' '}
+            <span className="rounded-full bg-yellow-cta px-1 font-bold">
+              20%
+            </span>{' '}
             off your first tyre fitment!
           </p>
           <div className="mx-auto mt-9 flex w-fit gap-1.5">

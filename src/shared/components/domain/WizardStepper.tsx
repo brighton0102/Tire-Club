@@ -14,7 +14,7 @@ export function WizardStepper({ currentStep, totalSteps }: WizardStepperProps) {
           key={index}
           className={
             index + 1 <= currentStep
-              ? 'h-2 flex-1 rounded-full bg-primary'
+              ? 'h-2 flex-1 rounded-full bg-yellow-cta'
               : 'h-2 flex-1 rounded-full bg-surface-muted'
           }
         />

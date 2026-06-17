@@ -1,4 +1,5 @@
-import { ArrowLeft, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, MoreHorizontal, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { cn } from '../../../shared/utils/cn';
@@ -15,38 +16,31 @@ export function VehicleChrome({ children, className }: VehicleChromeProps) {
   return (
     <main
       className={cn(
-        'min-h-screen bg-[#F1F1F1] px-[14px] pb-[126px] pt-0 text-textPrimary',
+        'min-h-screen bg-surface px-[14px] pb-[126px] pt-0 text-textPrimary',
         className,
       )}
     >
-      <VehicleStatusBar />
       {children}
     </main>
   );
 }
 
-export function VehicleStatusBar() {
-  return (
-    <div className="-mx-[14px] flex h-[35px] items-center justify-between border-b border-[#E6E6E6] bg-surface px-[22px] text-[12px] font-bold leading-none text-textPrimary">
-      <span>9:41</span>
-      <span className="flex items-center gap-1.5 text-[11px] leading-none">
-        <span className="tracking-[0.12em]">•••</span>
-        <span>▲</span>
-      </span>
-    </div>
-  );
-}
-
 type VehicleHeaderProps = {
+  onRemove?: () => void;
   vehicle: Vehicle;
   status?: Status;
 };
 
-export function VehicleHeader({ status, vehicle }: VehicleHeaderProps) {
+export function VehicleHeader({
+  onRemove,
+  status,
+  vehicle,
+}: VehicleHeaderProps) {
   const navigate = useNavigate();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="mb-7 pt-[48px]">
+    <header className="mb-7 pt-[13px]">
       <div className="flex items-start justify-between gap-3">
         <button
           aria-label="Go back"
@@ -64,13 +58,40 @@ export function VehicleHeader({ status, vehicle }: VehicleHeaderProps) {
             {vehicle.registration}
           </p>
         </div>
-        <Link
-          aria-label="Edit vehicle"
-          className="mt-1 grid size-6 place-items-center"
-          to={`/vehicles/${vehicle.id}/edit`}
-        >
-          <MoreHorizontal size={22} strokeWidth={3} />
-        </Link>
+        <div className="relative">
+          <button
+            aria-expanded={isMenuOpen}
+            aria-label="Vehicle actions"
+            className="mt-1 grid size-6 place-items-center"
+            type="button"
+            onClick={() => setIsMenuOpen((current) => !current)}
+          >
+            <MoreHorizontal size={22} strokeWidth={3} />
+          </button>
+          {isMenuOpen ? (
+            <div className="absolute right-0 top-8 z-10 w-[156px] rounded-[12px] bg-surface py-1 shadow-[0_8px_22px_rgba(0,0,0,0.16)]">
+              <Link
+                className="block px-4 py-2 text-[13px] font-semibold text-textPrimary"
+                to={`/vehicles/${vehicle.id}/edit`}
+              >
+                Edit vehicle
+              </Link>
+              {onRemove ? (
+                <button
+                  className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13px] font-semibold text-danger-text"
+                  type="button"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onRemove();
+                  }}
+                >
+                  <Trash2 size={13} strokeWidth={2.3} />
+                  Remove vehicle
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
       <div className="mt-2 flex justify-end">
         <StatusBadge status={status ?? vehicle.status} />
@@ -80,24 +101,38 @@ export function VehicleHeader({ status, vehicle }: VehicleHeaderProps) {
 }
 
 export function StatusBadge({ status }: { status: Status }) {
-  const isGood = status === 'good';
+  const config = {
+    danger: {
+      className: 'border-[#F04E4E] bg-[#FFDADA]',
+      dot: 'bg-[#F04E4E]',
+      label: 'Attention Required',
+    },
+    good: {
+      className: 'border-[#65D845] bg-[#B9F7A2]',
+      dot: 'bg-[#6FE83E]',
+      label: 'All Good',
+    },
+    neutral: {
+      className: 'border-[#9B9B9B] bg-[#E2E2E2]',
+      dot: 'bg-[#686868]',
+      label: 'Not Started',
+    },
+    warning: {
+      className: 'border-[#EFA33A] bg-[#FFD99B]',
+      dot: 'bg-[#F2A43A]',
+      label: 'Due Soon',
+    },
+  }[status];
 
   return (
     <span
       className={cn(
         'inline-flex h-[22px] items-center gap-2 rounded-full border px-2.5 text-[12px] font-bold leading-none text-textPrimary',
-        isGood
-          ? 'border-[#65D845] bg-[#B9F7A2]'
-          : 'border-[#F04E4E] bg-[#FFDADA]',
+        config.className,
       )}
     >
-      <span
-        className={cn(
-          'size-[10px] rounded-full',
-          isGood ? 'bg-[#6FE83E]' : 'bg-[#F04E4E]',
-        )}
-      />
-      {isGood ? 'All Good' : 'Attention Required'}
+      <span className={cn('size-[10px] rounded-full', config.dot)} />
+      {config.label}
     </span>
   );
 }
@@ -114,7 +149,7 @@ export function VehicleTabs<T extends string>({
   onChange,
 }: VehicleTabsProps<T>) {
   return (
-    <div className="-mx-[14px] mb-4 flex border-b border-[#D8D8D8] bg-[#F1F1F1] px-[20px]">
+    <div className="-mx-[14px] mb-4 flex border-b border-[#D8D8D8] bg-surface px-[20px]">
       {items.map((item) => {
         const isActive = item.value === active;
 
@@ -130,7 +165,7 @@ export function VehicleTabs<T extends string>({
           >
             {item.label}
             {isActive ? (
-              <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-primary" />
+              <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-yellow-cta" />
             ) : null}
           </button>
         );

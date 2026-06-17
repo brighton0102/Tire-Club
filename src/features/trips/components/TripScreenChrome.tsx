@@ -2,18 +2,6 @@ import { cn } from '../../../shared/utils/cn';
 
 import type { ReactNode } from 'react';
 
-export function TripStatusBar() {
-  return (
-    <div className="-mx-[18px] flex h-[35px] items-center justify-between border-b border-[#E6E6E6] bg-surface px-[30px] text-[14px] font-bold leading-none text-textPrimary">
-      <span>9:41</span>
-      <span className="flex items-center gap-1.5 text-[12px] leading-none">
-        <span className="tracking-[0.12em]">•••</span>
-        <span>▲</span>
-      </span>
-    </div>
-  );
-}
-
 export function TripScreen({
   children,
   className,
@@ -24,11 +12,10 @@ export function TripScreen({
   return (
     <main
       className={cn(
-        'min-h-screen bg-[#F1F1F1] px-[18px] pb-[126px] pt-0 text-textPrimary',
+        'min-h-screen bg-surface px-[18px] pb-[126px] pt-0 text-textPrimary',
         className,
       )}
     >
-      <TripStatusBar />
       {children}
     </main>
   );
@@ -125,7 +112,7 @@ export function TripPrimaryButton({
   return (
     <button
       className={cn(
-        'h-12 rounded-[10px] bg-primary text-[15px] font-bold text-textPrimary shadow-yellow',
+        'h-12 rounded-[10px] bg-yellow-cta text-[15px] font-bold text-textPrimary shadow-yellow',
         className,
       )}
       type={type}

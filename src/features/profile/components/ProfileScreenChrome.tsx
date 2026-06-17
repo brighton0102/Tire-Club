@@ -5,18 +5,6 @@ import { cn } from '../../../shared/utils/cn';
 
 import type { ReactNode } from 'react';
 
-export function ProfileStatusBar() {
-  return (
-    <div className="-mx-[18px] flex h-[35px] items-center justify-between border-b border-[#E6E6E6] bg-surface px-[30px] text-[14px] font-bold leading-none text-textPrimary">
-      <span>9:41</span>
-      <span className="flex items-center gap-1.5 text-[12px] leading-none">
-        <span className="tracking-[0.12em]">•••</span>
-        <span>▲</span>
-      </span>
-    </div>
-  );
-}
-
 export function ProfileScreen({
   children,
   className,
@@ -27,11 +15,10 @@ export function ProfileScreen({
   return (
     <main
       className={cn(
-        'min-h-screen bg-[#F1F1F1] px-[18px] pb-8 pt-0 text-textPrimary',
+        'min-h-screen bg-surface px-[18px] pb-8 pt-0 text-textPrimary',
         className,
       )}
     >
-      <ProfileStatusBar />
       {children}
     </main>
   );
@@ -63,7 +50,7 @@ export function ProfileBackButton({ className }: { className?: string }) {
     <button
       aria-label="Go back"
       className={cn(
-        'grid size-[30px] place-items-center rounded-full bg-primary text-textPrimary shadow-yellow',
+        'grid size-[30px] place-items-center rounded-full bg-yellow-cta text-textPrimary shadow-yellow',
         className,
       )}
       type="button"
@@ -79,7 +66,7 @@ export function ProfileToggle({ enabled }: { enabled?: boolean }) {
     <span
       className={cn(
         'relative block h-[24px] w-[46px] rounded-full',
-        enabled ? 'bg-primary shadow-yellow' : 'bg-[#9A9A9A]',
+        enabled ? 'bg-yellow-cta shadow-yellow' : 'bg-[#9A9A9A]',
       )}
     >
       <span

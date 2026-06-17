@@ -53,10 +53,16 @@ export default function VehicleListPage() {
   };
 
   return (
-    <Screen className="bg-surface px-[18px] pb-[126px] pt-2">
-      <div className="mb-10 flex items-center gap-3 text-textPrimary">
-        <LayoutGrid aria-hidden size={22} strokeWidth={2.4} />
-        <h1 className="text-[22px] font-bold leading-none">Vehicles</h1>
+    <Screen className="bg-[#FFFFFF] px-[24px] pb-[126px] pt-0">
+      <div className="mb-[34px] mt-[42px] flex items-center gap-4 text-textPrimary">
+        <LayoutGrid
+          aria-hidden="true"
+          className="size-[25px]"
+          strokeWidth={2.6}
+        />
+        <h1 className="text-[22px] font-bold leading-none tracking-normal">
+          Vehicles
+        </h1>
       </div>
 
       <div className="mb-5 flex items-center gap-3">
@@ -88,7 +94,7 @@ export default function VehicleListPage() {
 
         <Link
           aria-label="Add vehicle"
-          className="grid size-[34px] shrink-0 place-items-center rounded-full bg-primary text-textPrimary shadow-yellow"
+          className="grid size-[34px] shrink-0 place-items-center rounded-full bg-yellow-cta text-textPrimary shadow-yellow"
           to="/vehicles/add"
         >
           <Plus size={23} strokeWidth={2.6} />

@@ -48,7 +48,7 @@ export default function SignIn() {
 
   return (
     <AuthScreen>
-      <section className="flex min-h-[calc(100vh-35px)] flex-col px-[42px] pb-12 pt-[70px]">
+      <section className="flex min-h-screen flex-col px-[42px] pb-12 pt-[35px]">
         <div className="flex flex-col items-center">
           <DunlopExpressLogo />
           <TyreClubLogo className="mt-8 size-[82px]" />

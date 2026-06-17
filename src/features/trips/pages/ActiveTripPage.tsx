@@ -30,7 +30,7 @@ export default function ActiveTripPage() {
 
   return (
     <TripScreen className="pb-8">
-      <div className="pt-[68px]">
+      <div className="pt-[33px]">
         <TripPanel>
           <div className="mb-6 flex items-start justify-between gap-3">
             <div className="min-w-0">

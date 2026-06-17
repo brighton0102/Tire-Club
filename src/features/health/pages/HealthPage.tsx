@@ -170,18 +170,6 @@ type HealthItem = {
   vehicle: string;
 };
 
-function HealthStatusBar() {
-  return (
-    <div className="-mx-[18px] flex h-[35px] items-center justify-between border-b border-[#E6E6E6] bg-surface px-[30px] text-[14px] font-bold leading-none text-textPrimary">
-      <span>9:41</span>
-      <span className="flex items-center gap-1.5 text-[12px] leading-none">
-        <span className="tracking-[0.12em]">•••</span>
-        <span>▲</span>
-      </span>
-    </div>
-  );
-}
-
 function ToneDot({ tone }: { tone: Tone }) {
   return (
     <span
@@ -296,9 +284,9 @@ function FilterButton({
     <button
       aria-label={label}
       className={cn(
-        'grid h-[34px] place-items-center rounded-[14px] border border-[#D7D7D7] bg-surface px-4 text-[14px] font-medium leading-none text-[#777777]',
+        'grid h-[34px] place-items-center rounded-[14px] border border-[#D7D7D7] bg-surface text-[14px] font-medium leading-none text-[#777777]',
+        isReport ? 'w-[34px]' : 'px-4',
         active && 'border-textPrimary text-textPrimary',
-        isReport && 'w-[34px] px-0',
       )}
       type="button"
       onClick={() => onClick(value)}
@@ -385,7 +373,7 @@ function ReportsView({ vehicles }: { vehicles: Vehicle[] }) {
 
       <div className="grid grid-cols-2 gap-4">
         <button
-          className="h-12 rounded-[10px] bg-primary text-[15px] font-bold text-textPrimary shadow-yellow"
+          className="h-12 rounded-[10px] bg-yellow-cta text-[15px] font-bold text-textPrimary shadow-yellow"
           type="button"
         >
           Share latest report
@@ -412,10 +400,8 @@ export default function HealthPage() {
     healthFilter === 'reports' ? null : contentByFilter[healthFilter];
 
   return (
-    <main className="min-h-screen bg-[#F1F1F1] px-[18px] pb-[126px] pt-0 text-textPrimary">
-      <HealthStatusBar />
-
-      <header className="mb-8 mt-[78px] flex items-center gap-3">
+    <main className="min-h-screen bg-surface px-[18px] pb-[126px] pt-0 text-textPrimary">
+      <header className="mb-8 mt-[43px] flex items-center gap-3">
         <Heart aria-hidden size={25} strokeWidth={2.2} />
         <h1 className="text-[22px] font-bold leading-none">Health</h1>
       </header>

@@ -1,7 +1,12 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Camera, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import { queryKeys } from '../../../shared/api/queryKeys';
+import { Modal } from '../../../shared/components/primitives/Modal';
 import { useVehicle } from '../../../shared/hooks/useAppData';
+import { vehicleService } from '../../../shared/services/dataServices';
 import { VehicleChrome } from '../components/VehicleScreenChrome';
 
 import type { ReactNode } from 'react';
@@ -37,12 +42,21 @@ function Field({ children, label }: { children: ReactNode; label: string }) {
 export default function EditVehiclePage() {
   const { vehicleId } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const { data: vehicle } = useVehicle(vehicleId);
+  const deleteVehicle = useMutation({
+    mutationFn: () => vehicleService.delete(vehicleId ?? ''),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.vehicles });
+      navigate('/vehicles');
+    },
+  });
 
   return (
     <VehicleChrome className="bg-surface px-[26px] pb-8">
       <form
-        className="pt-[64px]"
+        className="pt-[29px]"
         onSubmit={(event) => {
           event.preventDefault();
           navigate(`/vehicles/${vehicleId}`);
@@ -111,7 +125,7 @@ export default function EditVehiclePage() {
 
         <div className="mt-7 grid gap-2">
           <button
-            className="h-12 w-full rounded-[10px] bg-primary text-[15px] font-bold text-textPrimary shadow-yellow"
+            className="h-12 w-full rounded-[10px] bg-yellow-cta text-[15px] font-bold text-textPrimary shadow-yellow"
             type="submit"
           >
             Save changes
@@ -119,13 +133,42 @@ export default function EditVehiclePage() {
           <button
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] border border-[#F04E4E] bg-surface text-[15px] font-bold text-[#E22E2E]"
             type="button"
-            onClick={() => navigate('/vehicles')}
+            onClick={() => setIsDeleteOpen(true)}
           >
             <Trash2 size={13} strokeWidth={2.3} />
             Remove vehicle
           </button>
         </div>
       </form>
+      {vehicle ? (
+        <Modal
+          isOpen={isDeleteOpen}
+          title="Remove vehicle?"
+          onClose={() => setIsDeleteOpen(false)}
+        >
+          <p className="text-[13px] font-medium leading-5 text-[#666666]">
+            This removes {vehicle.name} and its mock check history from this
+            device.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button
+              className="h-11 rounded-[10px] border border-[#D7D7D7] bg-surface text-[14px] font-bold"
+              type="button"
+              onClick={() => setIsDeleteOpen(false)}
+            >
+              Cancel
+            </button>
+            <button
+              className="h-11 rounded-[10px] bg-[#DF5656] text-[14px] font-bold text-textPrimary disabled:opacity-60"
+              disabled={deleteVehicle.isPending}
+              type="button"
+              onClick={() => deleteVehicle.mutate()}
+            >
+              Remove
+            </button>
+          </div>
+        </Modal>
+      ) : null}
     </VehicleChrome>
   );
 }

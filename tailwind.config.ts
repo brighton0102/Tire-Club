@@ -51,7 +51,7 @@ const config = {
       },
       fontFamily: {
         sans: ['Poppins', 'system-ui', 'sans-serif'],
-        inter: ['Inter', 'system-ui', 'sans-serif'],
+        inter: ['Poppins', 'system-ui', 'sans-serif'],
         mono: ['DM Mono', 'ui-monospace', 'monospace'],
       },
       borderRadius: {

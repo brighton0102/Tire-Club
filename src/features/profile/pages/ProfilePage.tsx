@@ -107,7 +107,7 @@ export default function ProfilePage() {
       <section className="relative mt-[34px]">
         <ProfilePanel className="min-h-[166px] px-5 py-6 text-center">
           <ProfileBackButton className="absolute left-4 top-8" />
-          <div className="mx-auto grid size-[64px] place-items-center rounded-[8px] bg-primary text-[30px] font-bold text-surface shadow-yellow">
+          <div className="mx-auto grid size-[64px] place-items-center rounded-[8px] bg-yellow-cta text-[30px] font-bold text-surface shadow-yellow">
             {initials}
           </div>
           <h1 className="mt-5 text-[18px] font-bold leading-none">

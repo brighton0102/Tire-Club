@@ -46,12 +46,12 @@ export default function PastTripDetailsPage() {
 
   return (
     <TripScreen className="pb-8">
-      <div className="pt-[55px]">
+      <div className="pt-[20px]">
         <TripPanel className="p-4">
           <div className="mb-5 flex items-start gap-2">
             <button
               aria-label="Back to trips"
-              className="mt-1 grid size-[34px] shrink-0 place-items-center rounded-full bg-primary"
+              className="mt-1 grid size-[34px] shrink-0 place-items-center rounded-full bg-yellow-cta"
               type="button"
               onClick={() => navigate('/trips')}
             >

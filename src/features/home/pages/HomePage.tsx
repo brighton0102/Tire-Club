@@ -23,7 +23,9 @@ function DealBanner() {
         </p>
         <p className="mt-2 text-[13px] font-medium leading-none text-textPrimary">
           Get{' '}
-          <span className="rounded-full bg-primary px-1 font-black">20%</span>{' '}
+          <span className="rounded-full bg-yellow-cta px-1 font-black">
+            20%
+          </span>{' '}
           off your first tyre fitment!
         </p>
         <div className="mx-auto mt-7 flex w-[68px] justify-between">
@@ -152,7 +154,7 @@ export default function HomePage() {
             </h2>
             <Link
               aria-label="Add vehicle"
-              className="grid size-[34px] place-items-center rounded-full bg-primary text-textPrimary shadow-yellow"
+              className="grid size-[34px] place-items-center rounded-full bg-yellow-cta text-textPrimary shadow-yellow"
               to="/vehicles/add"
             >
               <Plus size={23} strokeWidth={2.8} />

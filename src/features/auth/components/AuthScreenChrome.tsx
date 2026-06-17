@@ -5,27 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import { MobileFrame } from '../../../shared/components/layout/MobileFrame';
 import { cn } from '../../../shared/utils/cn';
 
-export function AuthStatusBar({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn(
-        'flex h-[35px] items-center justify-between border-b border-[#E6E6E6] bg-surface px-[30px] text-[14px] font-bold leading-none text-textPrimary',
-        className,
-      )}
-    >
-      <span>9:41</span>
-      <span className="flex items-center gap-1.5">
-        <span className="flex gap-[3px]">
-          <span className="size-[4px] rounded-full bg-textSecondary" />
-          <span className="size-[4px] rounded-full bg-textSecondary" />
-          <span className="size-[4px] rounded-full bg-textSecondary" />
-        </span>
-        <span className="h-0 w-0 border-b-[8px] border-l-[4px] border-r-[4px] border-b-textSecondary border-l-transparent border-r-transparent" />
-      </span>
-    </div>
-  );
-}
-
 export function AuthScreen({
   children,
   className,
@@ -38,7 +17,6 @@ export function AuthScreen({
       <main
         className={cn('min-h-screen bg-surface text-textPrimary', className)}
       >
-        <AuthStatusBar />
         {children}
       </main>
     </MobileFrame>
@@ -54,7 +32,6 @@ export function SetupScreen({
 }) {
   return (
     <main className={cn('min-h-screen bg-surface text-textPrimary', className)}>
-      <AuthStatusBar />
       {children}
     </main>
   );
@@ -254,7 +231,7 @@ export function StepProgress({
             className={cn(
               'h-[5px] flex-1 rounded-full',
               step < currentStep
-                ? 'bg-primary'
+                ? 'bg-yellow-cta'
                 : step === currentStep
                   ? 'bg-textPrimary'
                   : 'bg-[#D9D9D9]',

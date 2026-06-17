@@ -6,7 +6,6 @@ import {
   TripField,
   TripInput,
   TripPrimaryButton,
-  TripStatusBar,
 } from '../components/TripScreenChrome';
 
 export default function PlanTripPage() {
@@ -14,11 +13,7 @@ export default function PlanTripPage() {
   const vehicles = useVehicles().data ?? [];
 
   return (
-    <main className="min-h-screen bg-[#AFAFAF] text-textPrimary">
-      <div className="bg-surface px-[18px]">
-        <TripStatusBar />
-      </div>
-
+    <main className="min-h-screen bg-surface text-textPrimary">
       <form
         className="fixed inset-x-0 bottom-0 mx-auto w-full max-w-[393px] rounded-t-[18px] bg-surface px-[24px] pb-6 pt-7 shadow-phone"
         onSubmit={(event) => {

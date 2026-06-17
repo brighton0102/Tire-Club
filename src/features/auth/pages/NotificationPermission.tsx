@@ -60,7 +60,7 @@ export default function NotificationPermission() {
 
   return (
     <SetupScreen>
-      <section className="flex min-h-[calc(100vh-35px)] flex-col px-[24px] pb-6 pt-[40px]">
+      <section className="flex min-h-screen flex-col px-[24px] pb-6 pt-[5px]">
         <div className="flex items-center gap-4">
           <AuthBackButton className="-ml-[24px]" />
           <StepProgress currentStep={3} />

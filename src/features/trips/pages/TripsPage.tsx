@@ -64,7 +64,7 @@ export default function TripsPage() {
 
   return (
     <TripScreen>
-      <header className="mb-9 mt-[78px] flex items-center gap-4">
+      <header className="mb-9 mt-[43px] flex items-center gap-4">
         <Map aria-hidden size={28} strokeWidth={2.2} />
         <h1 className="text-[22px] font-bold leading-none">Trips</h1>
       </header>
@@ -92,7 +92,7 @@ export default function TripsPage() {
           <h2 className="text-[18px] font-bold leading-none">Upcoming</h2>
           <Link
             aria-label="Plan trip"
-            className="grid size-[34px] place-items-center rounded-full bg-primary text-textPrimary shadow-yellow"
+            className="grid size-[34px] place-items-center rounded-full bg-yellow-cta text-textPrimary shadow-yellow"
             to="/trips/plan"
           >
             <Plus size={22} strokeWidth={2.8} />

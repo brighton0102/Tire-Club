@@ -19,6 +19,9 @@ export type Vehicle = {
   registration: string;
   odometerKm: number;
   tyreSize: string;
+  colour?: string;
+  fuelType?: 'Petrol' | 'Diesel' | 'Electric' | 'Hybrid';
+  transmission?: 'Manual' | 'Automatic';
   status: Status;
   nextService: string;
   complianceDue: string;
@@ -34,6 +37,34 @@ export type HealthCheck = {
   status: Status;
   lastLogged: string;
   detail: string;
+  frequency?: string;
+  nextDue?: string;
+  reminderEnabled?: boolean;
+};
+
+export type TyrePressureReadings = {
+  frontLeft: number;
+  frontRight: number;
+  rearLeft: number;
+  rearRight: number;
+};
+
+export type CheckLogEntry = {
+  id: string;
+  vehicleId: string;
+  checkId: string;
+  kind: 'tyre' | 'compliance';
+  title: string;
+  date: string;
+  location?: string;
+  notes?: string;
+  pressureReadings?: TyrePressureReadings;
+  complianceType?: 'insurance' | 'licence' | 'radio' | 'other';
+  insurerName?: string;
+  coverType?: string;
+  effectiveDate?: string;
+  expiryDate?: string;
+  createdAt: string;
 };
 
 export type Trip = {

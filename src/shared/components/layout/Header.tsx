@@ -50,9 +50,9 @@ export function Header() {
 
   if (isHome) {
     return (
-      <header className="sticky top-0 z-20 h-[121px] bg-surface">
+      <header className="sticky top-0 z-20 h-[86px] bg-surface">
         <button
-          className="absolute left-[24px] top-[77px] flex h-[24px] items-center gap-[15px] text-left text-black"
+          className="absolute left-[24px] top-[42px] flex h-[24px] items-center gap-[15px] text-left text-black"
           type="button"
           onClick={() => navigate('/home')}
         >
@@ -61,7 +61,7 @@ export function Header() {
             Home
           </span>
         </button>
-        <div className="absolute right-[28px] top-[68px] flex items-center gap-4">
+        <div className="absolute right-[28px] top-[33px] flex items-center gap-4">
           {hasHomeVehicles ? (
             <button
               aria-label="Notifications"

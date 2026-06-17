@@ -30,7 +30,7 @@ export default function ForgotPassword() {
 
   return (
     <AuthScreen>
-      <section className="relative flex min-h-[calc(100vh-35px)] flex-col px-[42px] pb-10 pt-[50px]">
+      <section className="relative flex min-h-screen flex-col px-[42px] pb-10 pt-[15px]">
         <AuthBackButton className="-ml-[42px]" />
 
         <div className="flex flex-1 flex-col items-center justify-center pb-[110px] text-center">

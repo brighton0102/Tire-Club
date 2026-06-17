@@ -1,20 +1,26 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Camera } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+import { queryKeys } from '../../../shared/api/queryKeys';
+import { vehicleService } from '../../../shared/services/dataServices';
 import { VehicleChrome } from '../components/VehicleScreenChrome';
 
-import type { ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 
 function FormInput({
+  name,
   placeholder,
   type = 'text',
 }: {
+  name: string;
   placeholder: string;
-  type?: string;
+  type?: InputHTMLAttributes<HTMLInputElement>['type'];
 }) {
   return (
     <input
       className="h-10 w-full rounded-[14px] border border-[#D9D9D9] bg-surface px-4 text-[13px] font-medium text-textPrimary outline-none placeholder:text-[#A0A0A0] focus:border-primary"
+      name={name}
       placeholder={placeholder}
       type={type}
     />
@@ -47,6 +53,19 @@ function FuelOption({ active, label }: { active?: boolean; label: string }) {
 
 export default function AddVehiclePage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const createVehicle = useMutation({
+    mutationFn: vehicleService.create,
+    onSuccess: (vehicle) => {
+      queryClient.setQueryData(queryKeys.vehicles, (current) => {
+        const vehicles = Array.isArray(current) ? current : [];
+
+        return [vehicle, ...vehicles];
+      });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.vehicles });
+      navigate('/home');
+    },
+  });
 
   return (
     <VehicleChrome className="bg-surface px-[26px] pb-8">
@@ -54,7 +73,16 @@ export default function AddVehiclePage() {
         className="pt-[64px]"
         onSubmit={(event) => {
           event.preventDefault();
-          navigate('/vehicles');
+          const formData = new FormData(event.currentTarget);
+
+          createVehicle.mutate({
+            colour: String(formData.get('colour') ?? ''),
+            make: String(formData.get('make') ?? ''),
+            mileage: String(formData.get('mileage') ?? ''),
+            model: String(formData.get('model') ?? ''),
+            registration: String(formData.get('registration') ?? ''),
+            year: String(formData.get('year') ?? ''),
+          });
         }}
       >
         <section>
@@ -87,24 +115,24 @@ export default function AddVehiclePage() {
             Vehicle details
           </h2>
           <Field label="Make">
-            <FormInput placeholder="e.g. Toyota" />
+            <FormInput name="make" placeholder="e.g. Toyota" />
           </Field>
           <Field label="Model">
-            <FormInput placeholder="e.g. Hilux" />
+            <FormInput name="model" placeholder="e.g. Hilux" />
           </Field>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Year">
-              <FormInput placeholder="e.g. 2010" type="number" />
+              <FormInput name="year" placeholder="e.g. 2010" type="number" />
             </Field>
             <Field label="Colour">
-              <FormInput placeholder="e.g. White" />
+              <FormInput name="colour" placeholder="e.g. White" />
             </Field>
           </div>
           <Field label="Registration plate">
-            <FormInput placeholder="e.g. ABC 123" />
+            <FormInput name="registration" placeholder="e.g. ABC 123" />
           </Field>
           <Field label="Current mileage (km)">
-            <FormInput placeholder="e.g. 84 320" />
+            <FormInput name="mileage" placeholder="e.g. 84 320" />
           </Field>
         </section>
 
@@ -124,9 +152,10 @@ export default function AddVehiclePage() {
 
         <button
           className="mt-7 h-12 w-full rounded-[10px] bg-primary text-[15px] font-bold text-textPrimary shadow-yellow"
+          disabled={createVehicle.isPending}
           type="submit"
         >
-          Save vehicle
+          {createVehicle.isPending ? 'Saving vehicle...' : 'Save vehicle'}
         </button>
       </form>
     </VehicleChrome>

@@ -2,6 +2,7 @@ import { Bell, Home } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../../features/auth/authStore';
+import { vehicleService } from '../../services/dataServices';
 import { Avatar } from '../primitives/Avatar';
 
 const titles: Record<string, string> = {
@@ -34,6 +35,7 @@ export function Header() {
       ([path]) =>
         location.pathname === path || location.pathname.startsWith(`${path}/`),
     )?.[1] ?? 'Tyre Club';
+  const hasHomeVehicles = isHome && vehicleService.hasHomeVehicles();
 
   if (
     isVehicleFlow ||
@@ -67,9 +69,23 @@ export function Header() {
               Home
             </span>
           </button>
-          <Link aria-label="Open profile" to="/profile">
-            <Avatar name={user?.name} />
-          </Link>
+          <div className="flex items-center gap-4">
+            {hasHomeVehicles ? (
+              <button
+                aria-label="Notifications"
+                className="relative grid size-[36px] place-items-center text-textPrimary"
+                type="button"
+              >
+                <Bell size={29} strokeWidth={2.3} />
+                <span className="absolute right-0 top-0 grid size-[18px] place-items-center rounded-full bg-[#FF1564] text-[11px] font-bold leading-none text-surface">
+                  3
+                </span>
+              </button>
+            ) : null}
+            <Link aria-label="Open profile" to="/profile">
+              <Avatar name={user?.name} />
+            </Link>
+          </div>
         </div>
       </header>
     );

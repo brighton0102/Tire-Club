@@ -6,8 +6,8 @@ const config = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#F5C800',
-          hover: '#e6b900',
+          DEFAULT: '#FFCB14',
+          hover: '#f2bd00',
           start: '#FFF200',
           end: '#FFCB14',
           light: 'rgba(245, 200, 0, 0.1)',
@@ -15,14 +15,14 @@ const config = {
           text: '#7a6000',
         },
         secondary: '#5a5755',
-        background: '#f0ede8',
+        background: '#ffffff',
         surface: {
           DEFAULT: '#ffffff',
           glass: 'rgba(255, 255, 255, 0.72)',
           muted: 'rgba(255, 255, 255, 0.5)',
         },
         textPrimary: '#1a1a1a',
-        textSecondary: '#5a5755',
+        textSecondary: '#515151',
         textTertiary: '#9a9490',
         success: {
           DEFAULT: '#00D807',
@@ -50,7 +50,8 @@ const config = {
         },
       },
       fontFamily: {
-        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+        sans: ['Poppins', 'system-ui', 'sans-serif'],
+        inter: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['DM Mono', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
@@ -67,6 +68,8 @@ const config = {
         sm: '0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05)',
         soft: '0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04)',
         yellow: '0 2px 8px rgba(245, 200, 0, 0.30)',
+        avatar: '0 4px 12.1px rgba(144, 144, 144, 0.25)',
+        nav: '0 -4px 14px rgba(0, 0, 0, 0.15)',
         phone: '0 20px 60px rgba(0, 0, 0, 0.18), 0 4px 16px rgba(0, 0, 0, 0.1)',
       },
       backgroundImage: {

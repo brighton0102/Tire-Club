@@ -50,42 +50,33 @@ export function Header() {
 
   if (isHome) {
     return (
-      <header className="sticky top-0 z-20 bg-surface">
-        <div className="flex h-16 items-center justify-between border-b border-border-field px-8 text-textPrimary">
-          <span className="text-[20px] font-bold leading-none">9:41</span>
-          <span className="flex items-center gap-2 text-[16px] font-bold leading-none">
-            <span className="tracking-[0.12em]">•••</span>
-            <span className="text-[16px]">▲</span>
+      <header className="sticky top-0 z-20 h-[121px] bg-surface">
+        <button
+          className="absolute left-[24px] top-[77px] flex h-[24px] items-center gap-[15px] text-left text-black"
+          type="button"
+          onClick={() => navigate('/home')}
+        >
+          <Home size={24} strokeWidth={2.4} />
+          <span className="text-[20px] font-medium leading-none tracking-[0.02em]">
+            Home
           </span>
-        </div>
-        <div className="flex items-center justify-between bg-surface px-6 pb-5 pt-[82px]">
-          <button
-            className="flex items-center gap-4 text-left"
-            type="button"
-            onClick={() => navigate('/home')}
-          >
-            <Home size={28} strokeWidth={2.4} />
-            <span className="text-[24px] font-semibold leading-none text-textPrimary">
-              Home
-            </span>
-          </button>
-          <div className="flex items-center gap-4">
-            {hasHomeVehicles ? (
-              <button
-                aria-label="Notifications"
-                className="relative grid size-[36px] place-items-center text-textPrimary"
-                type="button"
-              >
-                <Bell size={29} strokeWidth={2.3} />
-                <span className="absolute right-0 top-0 grid size-[18px] place-items-center rounded-full bg-[#FF1564] text-[11px] font-bold leading-none text-surface">
-                  3
-                </span>
-              </button>
-            ) : null}
-            <Link aria-label="Open profile" to="/profile">
-              <Avatar name={user?.name} />
-            </Link>
-          </div>
+        </button>
+        <div className="absolute right-[28px] top-[68px] flex items-center gap-4">
+          {hasHomeVehicles ? (
+            <button
+              aria-label="Notifications"
+              className="relative grid size-[36px] place-items-center text-textPrimary"
+              type="button"
+            >
+              <Bell size={29} strokeWidth={2.3} />
+              <span className="absolute right-0 top-0 grid size-[18px] place-items-center rounded-full bg-[#FF1564] text-[11px] font-bold leading-none text-surface">
+                3
+              </span>
+            </button>
+          ) : null}
+          <Link aria-label="Open profile" to="/profile">
+            <Avatar name={user?.name} />
+          </Link>
         </div>
       </header>
     );

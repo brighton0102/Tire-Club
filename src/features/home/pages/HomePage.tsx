@@ -1,8 +1,9 @@
 import { CarFront, ChevronRight, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import emptyElectricCar from '../../../assets/figma/home-empty-electric-car.png';
+import emptyRacing from '../../../assets/figma/home-empty-racing.png';
 import { Screen } from '../../../shared/components/layout/Screen';
-import { Button } from '../../../shared/components/primitives/Button';
 import { vehicleService } from '../../../shared/services/dataServices';
 import { useAuth } from '../../auth/authStore';
 
@@ -125,7 +126,13 @@ export default function HomePage() {
   const firstName = user?.name.split(' ')[0] ?? 'Tendai';
 
   return (
-    <Screen className="bg-surface px-[24px] pb-[126px] pt-0">
+    <Screen
+      className={
+        homeVehicles.length > 0
+          ? 'bg-surface px-[24px] pb-[126px] pt-[8px]'
+          : 'relative min-h-[731px] bg-surface px-0 pb-[103px] pt-0'
+      }
+    >
       {homeVehicles.length > 0 ? (
         <section>
           <div className="mb-5">
@@ -159,37 +166,47 @@ export default function HomePage() {
           </div>
         </section>
       ) : (
-        <div className="flex min-h-[500px] flex-col">
-          <section className="pt-0">
-            <p className="text-[14px] font-bold uppercase tracking-normal text-textSecondary">
+        <>
+          <section>
+            <p className="absolute left-[24px] top-[8px] text-[15px] font-bold uppercase leading-[20px] tracking-[0.02em] text-[#515151]">
               Good morning
             </p>
-            <h1 className="mt-0.5 text-[32px] font-bold leading-tight text-textPrimary">
-              Tendai
+            <h1 className="absolute left-[24px] top-[31px] text-[25px] font-bold leading-[20px] tracking-[0.02em] text-black">
+              {firstName}
             </h1>
           </section>
 
-          <section className="flex flex-1 flex-col items-center justify-center pb-7 pt-12 text-center">
-            <CarFront
-              aria-hidden
-              className="text-[#9A9A9A]"
-              size={132}
-              strokeWidth={1.9}
+          <section aria-labelledby="home-empty-title">
+            <img
+              alt=""
+              aria-hidden="true"
+              className="absolute left-[135px] top-[132px] size-[125px] opacity-[0.01]"
+              src={emptyRacing}
             />
-            <h2 className="mt-12 text-[24px] font-bold leading-tight text-textPrimary">
+            <img
+              alt=""
+              aria-hidden="true"
+              className="absolute left-[131px] top-[150px] size-[125px] opacity-70"
+              src={emptyElectricCar}
+            />
+            <h2
+              className="absolute left-[87px] top-[299px] text-[23px] font-medium leading-[28px] tracking-[0.02em] text-black"
+              id="home-empty-title"
+            >
               No vehicles added
             </h2>
-            <p className="mt-4 max-w-[290px] text-[19px] font-normal leading-[1.35] text-[#727272]">
+            <p className="absolute left-[29px] top-[339px] h-[51px] w-[338px] text-center font-inter text-[18px] font-normal leading-[21px] tracking-[0.02em] text-[#5B5B5B]">
               Add your first vehicle to start tracking maintenance and trips
             </p>
           </section>
 
-          <Button className="mx-auto h-[56px] w-full rounded-[10px] bg-primary px-0 text-[20px] font-bold shadow-yellow">
-            <Link className="inline-flex items-center gap-2" to="/vehicles/add">
-              <Plus size={18} strokeWidth={3} /> Add a Vehicle
-            </Link>
-          </Button>
-        </div>
+          <Link
+            className="absolute left-[27px] top-[465px] grid h-[42px] w-[345px] place-items-center rounded-[10px] bg-yellow-cta text-center text-[15px] font-semibold leading-none tracking-[0.02em] text-black"
+            to="/vehicles/add"
+          >
+            + Add a Vehicle
+          </Link>
+        </>
       )}
     </Screen>
   );

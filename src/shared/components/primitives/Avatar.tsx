@@ -18,7 +18,7 @@ export function Avatar({ className, name }: AvatarProps) {
     <span
       aria-hidden="true"
       className={cn(
-        'inline-grid size-[50px] place-items-center rounded-[10px] border border-primary/20 bg-primary text-[22px] font-bold text-surface shadow-yellow',
+        'inline-grid size-[42px] place-items-center rounded-[10px] border border-border-subtle bg-gradient-to-b from-primary-start from-50% to-primary-end text-[24px] font-bold leading-[20px] tracking-[0.02em] text-surface shadow-avatar',
         className,
       )}
     >
